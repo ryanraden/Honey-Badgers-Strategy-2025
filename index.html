@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Brampton Honey Badgers Growth Playbook</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&family=Oswald:wght@400;500;700&display=swap');
+        
+        :root {
+            --brand-gold: #FFD700;
+            --brand-black: #000000;
+            --brand-dark-grey: #111111;
+            --brand-slate: #1e293b;
+        }
+
+        body {
+            background-color: var(--brand-black);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, h4, .brand-font {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .honey-gold-text { color: var(--brand-gold); }
+        .honey-gold-bg { background-color: var(--brand-gold); }
+        .honey-gold-border { border-color: var(--brand-gold); }
+
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--brand-gold);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--brand-gold);
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 300ms, transform 300ms;
+        }
+        
+        /* Typography Utility Enhancements */
+        .text-readable {
+            letter-spacing: 0.01em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        
+        // --- Icons ---
+        const Icons = {
+            Target: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+            Users: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+            TrendingUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+            DollarSign: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+            Info: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+            Shield: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            Award: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+            Gamepad: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>,
+            Map: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>,
+            ChevronDown: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
+            ChevronUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>,
+            Close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+            BookOpen: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+            BarChart: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>,
+            Zap: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            RotateCcw: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg>,
+            Activity: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>,
+            ClipboardList: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14h.01"/><path d="M9 18h.01"/><path d="M13 14h4"/><path d="M13 18h4"/></svg>,
+            AlertTriangle: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+            Search: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+            Calendar: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+            Briefcase: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>,
+            CheckCircle: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        };
+
+        // --- Helper: Currency Formatter ---
+        const formatCurrency = (val) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumSignificantDigits: 3 }).format(val);
+
+        // --- Helper: Parse Markdown Bold ---
+        const parseMarkdown = (text) => {
+            if (!text) return null;
+            const parts = text.split(/\*\*(.*?)\*\*/g);
+            return parts.map((part, index) => {
+                if (index % 2 === 1) {
+                    return <strong key={index} className="text-white font-bold">{part}</strong>;
+                }
+                return part;
+            });
+        };
+        
+        // --- DEFINITIONS DATABASE ---
+        const LEVER_DEFINITIONS = {
+            communityBudget: {
+                title: "Community Budget Allocation",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Percentage of total operational budget dedicated to non-basketball outreach (e.g., non-profit partnerships, cultural festivals, school visits)." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "High allocation builds long-term trust in Brampton's diverse market. Low allocation saves cash but risks the 'Ghost Town' effect (disconnect from the city)." }
+                ]
+            },
+            execVisibility: {
+                title: "Executive Visibility Score",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Frequency of President/GM/Owner presence at civic events (e.g., Board of Trade, Charity Galas, City Council)." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Directly correlates with high-value B2B sponsorship. Corporate partners buy into people, not just logos." }
+                ]
+            },
+            influencerIndex: {
+                title: "Influencer Engagement Index",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Depth of partnership with local micro-influencers (e.g., Brampton food bloggers, local basketball YouTubers, cultural leaders)." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Crucial for reaching the 16-30 demographic who ignore traditional billboards. Drives 'cool factor' and social proof." }
+                ]
+            },
+            digitalEfficiency: {
+                title: "Digital Outreach Efficiency",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Sophistication of the digital stack: Email automation, CRM integration, paid social targeting (Meta/TikTok), and content production quality." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "High efficiency converts 'casual interest' into 'ticket sales' at a lower Cost Per Acquisition (CPA). Increases **Brand Penetration** by keeping the team visible on feeds." }
+                ]
+            },
+            gameDayInvest: {
+                title: "Game-Day Experience Investment",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Budget for in-arena entertainment: Halftime acts, DJ, lighting, MC, giveaway items, and concourse activations." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Determines retention and Word-of-Mouth. If the show is boring, fans don't return. High investment drives viral moments that deepen **Brand Penetration**." }
+                ]
+            },
+            marketing: {
+                title: "Marketing Intensity",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Volume of ad spend specifically targeting ethnic media channels (e.g., PTC Punjabi, G98.7, TFC) for Heritage Nights." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Ensures the target demographic actually knows the event is happening. Critical for breaking out of the 'basketball bubble'." }
+                ]
+            },
+            culturalDepth: {
+                title: "Festival Alignment",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Degree of authentic integration with existing cultural festivals (e.g., Carabram, Diwali, Carnival). Moving beyond surface-level themes." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "High alignment prevents 'tokenism' accusations. It turns the team into a community partner rather than a marketer." }
+                ]
+            },
+            utilization: {
+                title: "Venue Utilization %",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Percentage of 'Dark Days' (non-game days) at the CAA Centre activated for Esports tournaments and gaming events." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Directly drives off-season revenue. High utilization turns a dormant cost center (empty arena) into a revenue generator." }
+                ]
+            },
+            streaming: {
+                title: "Streaming Budget",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Investment in broadcast production quality for Esports events (cameras, casters, bandwidth) for Twitch/YouTube." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Essential for global reach. High production value attracts digital sponsors (ASUS, Intel) who want global eyeballs." }
+                ]
+            },
+             volume: {
+                title: "Clinic Volume",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Number of 'Rookie Badger' grassroots basketball clinics held annually in Peel Region schools and community centers." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "The top of the sales funnel. More volume = more data points (parent emails) for future season ticket sales." }
+                ]
+            },
+             partnerships: {
+                title: "School Partnerships",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Depth of formal agreements with the Peel District School Board (PDSB) and Dufferin-Peel Catholic District School Board." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "High partnership levels grant access to school gyms (lowering facility costs) and direct marketing access to parents." }
+                ]
+            },
+            scale: {
+                title: "Tournament Scale",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Size and scope of 'The Badger Cup'. Low = Local Rec; High = National Invitational with NCAA Scouts." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Determines prestige and entry fee pricing power. Larger scale requires more logistics but generates exponential revenue." }
+                ]
+            },
+            sponsorship: {
+                title: "Sponsorship Integration",
+                sections: [
+                    { header: "Definition", icon: Icons.BookOpen, content: "Level of corporate branding integrated into the tournament (e.g., 'Presented by...', Court Decals, Swag Bags)." },
+                    { header: "Strategic Impact", icon: Icons.Zap, content: "Pure profit margin driver. High integration attracts major brands looking to target the youth demographic." }
+                ]
+            }
+        };
+
+        // --- Components ---
+
+        const InsightModal = ({ isOpen, onClose, data }) => {
+            const [selectedYear, setSelectedYear] = useState(null);
+
+            // Reset selected year when data changes (modal opens with new data)
+            useEffect(() => {
+                if (isOpen) setSelectedYear(null);
+            }, [isOpen, data]);
+
+            if (!isOpen || !data) return null;
+
+            // Handle the drill-down view if a year is selected
+            if (selectedYear && data.timeline && data.timeline[selectedYear]) {
+                const yearData = data.timeline[selectedYear];
+                return (
+                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                        <div 
+                            className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" 
+                            onClick={onClose}
+                        ></div>
+                        <div className="relative w-full max-w-2xl bg-gray-900 border border-yellow-500 rounded-xl shadow-2xl overflow-hidden transform transition-all animate-fadeIn flex flex-col max-h-[90vh]">
+                            <div className="flex items-center justify-between p-4 bg-gray-800 border-b border-gray-700">
+                                <button 
+                                    onClick={() => setSelectedYear(null)}
+                                    className="flex items-center text-xs text-yellow-500 hover:text-white uppercase font-bold tracking-widest gap-2"
+                                >
+                                    <Icons.ChevronDown className="rotate-90 w-4 h-4" /> Back to Overview
+                                </button>
+                                <button onClick={onClose} className="text-gray-400 hover:text-white"><Icons.Close /></button>
+                            </div>
+                            <div className="p-6 overflow-y-auto custom-scrollbar">
+                                <h2 className="text-2xl text-white font-bold mb-1 flex items-center gap-2">
+                                    <Icons.Calendar className="text-yellow-500" /> 
+                                    {selectedYear === 'y1' ? 'Year 1: Launch Phase' : selectedYear === 'y3' ? 'Year 3: Scale Phase' : 'Year 5: Maturity Phase'}
+                                </h2>
+                                <h3 className="text-sm text-gray-400 uppercase tracking-widest mb-6">{data.title}</h3>
+                                
+                                <div className="space-y-6">
+                                    {/* Operational Focus */}
+                                    <div className="bg-gray-800/40 p-4 rounded-lg border border-gray-700">
+                                        <h4 className="text-sm text-blue-400 uppercase font-bold mb-2 flex items-center gap-2">
+                                            <Icons.Target className="w-4 h-4" /> Operational Focus
+                                        </h4>
+                                        <p className="text-base text-gray-300 leading-relaxed text-readable">{parseMarkdown(yearData.details.focus)}</p>
+                                    </div>
+
+                                    {/* Financial Breakdown */}
+                                    <div className="bg-gray-800/40 p-4 rounded-lg border border-gray-700">
+                                        <h4 className="text-sm text-green-400 uppercase font-bold mb-2 flex items-center gap-2">
+                                            <Icons.DollarSign className="w-4 h-4" /> Financial Breakdown
+                                        </h4>
+                                        <p className="text-base text-gray-300 leading-relaxed text-readable">{parseMarkdown(yearData.details.financials)}</p>
+                                    </div>
+
+                                    {/* Key Milestones */}
+                                    <div className="bg-gray-800/40 p-4 rounded-lg border border-gray-700">
+                                        <h4 className="text-sm text-yellow-500 uppercase font-bold mb-2 flex items-center gap-2">
+                                            <Icons.CheckCircle className="w-4 h-4" /> Key Milestones
+                                        </h4>
+                                        <ul className="list-disc list-inside text-base text-gray-300 space-y-2 text-readable">
+                                            {yearData.details.milestones.map((m, i) => (
+                                                <li key={i}>{parseMarkdown(m)}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                     {/* Critical Risks */}
+                                     <div className="bg-red-900/10 p-4 rounded-lg border border-red-900/50">
+                                        <h4 className="text-sm text-red-400 uppercase font-bold mb-2 flex items-center gap-2">
+                                            <Icons.AlertTriangle className="w-4 h-4" /> Critical Risks
+                                        </h4>
+                                        <p className="text-base text-gray-300 leading-relaxed text-readable">{parseMarkdown(yearData.details.risks)}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // Main Modal View
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div 
+                        className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" 
+                        onClick={onClose}
+                    ></div>
+                    <div className="relative w-full max-w-3xl bg-gray-900 border border-yellow-500 rounded-xl shadow-2xl overflow-hidden transform transition-all animate-fadeIn flex flex-col max-h-[90vh]">
+                        {/* Header */}
+                        <div className="flex items-center justify-between p-4 md:p-6 border-b border-gray-800 bg-black/50 shrink-0">
+                            <h3 className="text-xl md:text-2xl font-bold text-yellow-500 brand-font tracking-wide flex items-center gap-3">
+                                <Icons.Info className="w-6 h-6 text-yellow-500" />
+                                {data.title}
+                            </h3>
+                            <button 
+                                onClick={onClose}
+                                className="p-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                            >
+                                <Icons.Close />
+                            </button>
+                        </div>
+                        
+                        {/* Body */}
+                        <div className="p-4 md:p-6 overflow-y-auto custom-scrollbar">
+                            {/* Strategic Timeline Section */}
+                            {data.timeline && (
+                                <div className="mb-6">
+                                    <div className="flex justify-between items-end mb-4">
+                                        <h4 className="text-sm text-yellow-500 uppercase tracking-widest font-bold flex items-center gap-2">
+                                            <Icons.Calendar className="w-4 h-4" /> Strategic Timeline & Impact
+                                        </h4>
+                                        <span className="text-xs text-gray-500 uppercase tracking-wider font-bold">Click a year for details</span>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        {/* Year 1 Card */}
+                                        <div 
+                                            onClick={() => setSelectedYear('y1')}
+                                            className="bg-gray-800/40 border border-gray-700 hover:border-yellow-500 hover:bg-gray-800 cursor-pointer p-4 rounded-lg flex flex-col transition-all group"
+                                        >
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-gray-400 group-hover:text-yellow-500 text-xs font-bold uppercase transition-colors">Year 1: Launch</span>
+                                                <Icons.Search className="w-3 h-3 text-gray-600 group-hover:text-yellow-500" />
+                                            </div>
+                                            <div className="text-white font-bold text-sm mb-1">{data.timeline.y1.output}</div>
+                                            <p className="text-sm text-gray-400 leading-relaxed flex-grow text-readable">
+                                                {parseMarkdown(data.timeline.y1.desc)}
+                                            </p>
+                                        </div>
+
+                                        {/* Year 3 Card */}
+                                        <div 
+                                            onClick={() => setSelectedYear('y3')}
+                                            className="bg-gray-800/60 border border-gray-600 hover:border-yellow-500 hover:bg-gray-800 cursor-pointer p-4 rounded-lg flex flex-col relative overflow-hidden transition-all group"
+                                        >
+                                            <div className="absolute top-0 right-0 w-8 h-8 bg-yellow-500/10 rounded-bl-xl"></div>
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-yellow-500 text-xs font-bold uppercase">Year 3: Scale</span>
+                                                <Icons.Search className="w-3 h-3 text-gray-600 group-hover:text-yellow-500" />
+                                            </div>
+                                            <div className="text-yellow-400 font-bold text-sm mb-1">{data.timeline.y3.output}</div>
+                                            <p className="text-sm text-gray-300 leading-relaxed flex-grow text-readable">
+                                                {parseMarkdown(data.timeline.y3.desc)}
+                                            </p>
+                                        </div>
+
+                                        {/* Year 5 Card */}
+                                        <div 
+                                            onClick={() => setSelectedYear('y5')}
+                                            className="bg-gray-800/40 border border-gray-700 hover:border-green-500 hover:bg-gray-800 cursor-pointer p-4 rounded-lg flex flex-col transition-all group"
+                                        >
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-gray-400 group-hover:text-green-400 text-xs font-bold uppercase transition-colors">Year 5: Maturity</span>
+                                                <Icons.Search className="w-3 h-3 text-gray-600 group-hover:text-green-500" />
+                                            </div>
+                                            <div className="text-green-400 font-bold text-sm mb-1">{data.timeline.y5.output}</div>
+                                            <p className="text-sm text-gray-400 leading-relaxed flex-grow text-readable">
+                                                {parseMarkdown(data.timeline.y5.desc)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Outlook Block - Displayed for Clinics */}
+                            {data.outlook && (
+                                <div className="mb-6 bg-gray-800/60 rounded-lg p-4 border border-gray-700">
+                                    <h4 className="text-sm text-yellow-500 uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
+                                        <Icons.Calendar className="w-4 h-4" /> 5-Year Operational Outlook
+                                    </h4>
+                                    <div className="grid grid-cols-3 gap-4 text-center">
+                                        <div>
+                                            <div className="text-gray-400 text-xs uppercase mb-1">Year 1</div>
+                                            <div className="text-white font-bold text-lg">{data.outlook.y1}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-gray-400 text-xs uppercase mb-1">Year 3</div>
+                                            <div className="text-yellow-400 font-bold text-lg">{data.outlook.y3}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-gray-400 text-xs uppercase mb-1">Year 5</div>
+                                            <div className="text-green-400 font-bold text-lg">{data.outlook.y5}</div>
+                                        </div>
+                                    </div>
+                                    <p className="mt-3 text-xs text-gray-400 italic text-center border-t border-gray-700 pt-2">
+                                        {data.outlook.note}
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                {data.sections.map((section, idx) => {
+                                    const Icon = section.icon;
+                                    const isRisk = section.type === 'risk';
+                                    const isGap = section.type === 'gap';
+                                    const isRec = section.type === 'rec';
+                                    
+                                    let borderColor = "border-gray-700/50";
+                                    let bgHover = "hover:border-yellow-500/20";
+                                    let titleColor = "text-white";
+                                    
+                                    if (isRisk) {
+                                        borderColor = "border-red-900/50";
+                                        bgHover = "hover:border-red-500/40 bg-red-900/10";
+                                        titleColor = "text-red-400";
+                                    } else if (isGap) {
+                                        borderColor = "border-orange-900/50";
+                                        bgHover = "hover:border-orange-500/40 bg-orange-900/10";
+                                        titleColor = "text-orange-400";
+                                    } else if (isRec) {
+                                        borderColor = "border-green-900/50";
+                                        bgHover = "hover:border-green-500/40 bg-green-900/10";
+                                        titleColor = "text-green-400";
+                                    }
+
+                                    return (
+                                        <div key={idx} className={`bg-gray-800/40 p-4 rounded-lg border ${borderColor} ${bgHover} transition-all`}>
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <div className={`p-1.5 rounded-md ${isRisk ? 'bg-red-900/30 text-red-400' : isGap ? 'bg-orange-900/30 text-orange-400' : isRec ? 'bg-green-900/30 text-green-400' : 'bg-yellow-500/10 text-yellow-500'}`}>
+                                                    <Icon />
+                                                </div>
+                                                <h4 className={`font-bold text-sm uppercase tracking-wider ${titleColor}`}>{section.header}</h4>
+                                            </div>
+                                            <p className="text-gray-300 text-base leading-relaxed text-readable">
+                                                {parseMarkdown(section.content)}
+                                            </p>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+
+                            <div className="mt-8 pt-4 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                                <span className="text-xs text-yellow-600/70 uppercase tracking-widest font-semibold">Strategic Intelligence Source: 2026-2030 Growth Plan</span>
+                                <button 
+                                    onClick={onClose}
+                                    className="px-6 py-2 bg-yellow-500 hover:bg-yellow-400 text-black font-bold rounded text-sm uppercase tracking-wide transition-colors w-full md:w-auto"
+                                >
+                                    Acknowledge
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const InsightTrigger = ({ onClick }) => (
+            <button 
+                onClick={(e) => { e.stopPropagation(); onClick(); }}
+                className="group relative flex items-center justify-center w-6 h-6 ml-2 rounded-full bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-500 border border-yellow-500/30 transition-all cursor-pointer"
+            >
+                <Icons.Info className="w-3 h-3" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span>
+            </button>
+        );
+
+        const KPICard = ({ title, value, unit, trend, insightKey, color = "text-white", onOpenInsight }) => (
+            <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700 hover:border-yellow-500/30 transition-all relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-2 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity">
+                    <InsightTrigger onClick={() => onOpenInsight(insightKey)} />
+                </div>
+                <div className="flex justify-between items-start mb-2">
+                    <span className="text-xs uppercase tracking-wider text-gray-400">{title}</span>
+                </div>
+                <div className="flex items-baseline gap-1">
+                    <span className={`text-2xl font-bold brand-font ${color}`}>{value}</span>
+                    <span className="text-sm text-gray-500">{unit}</span>
+                </div>
+                {/* Trend line removed as per request to avoid Baseline vs Baseline confusion */}
+            </div>
+        );
+
+        const Slider = ({ label, value, onChange, min = 0, max = 100, infoKey, onOpenInfo }) => (
+            <div className="mb-4">
+                <div className="flex justify-between mb-1">
+                    <div className="flex items-center gap-2">
+                        <label className="text-sm text-gray-300 font-medium">{label}</label>
+                        {infoKey && (
+                            <button onClick={() => onOpenInfo(infoKey)} className="text-gray-500 hover:text-yellow-500 transition-colors">
+                                <Icons.Info className="w-3 h-3" />
+                            </button>
+                        )}
+                    </div>
+                    <span className="text-sm text-yellow-400 font-mono">{value}%</span>
+                </div>
+                <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    value={value}
+                    onChange={(e) => onChange(parseInt(e.target.value))}
+                    className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider-thumb"
+                />
+            </div>
+        );
+
+        const ModulePanel = ({ title, icon: Icon, isActive, toggle, inputs, setInputs, children, outputs, kpiData, insightKey, onOpenInsight }) => {
+            return (
+                <div className={`mb-4 border rounded-xl overflow-hidden transition-all duration-300 ${isActive ? 'border-yellow-500 bg-gray-800/40' : 'border-gray-700 bg-gray-900/40'}`}>
+                    <button 
+                        onClick={toggle}
+                        className="w-full flex items-center justify-between p-4 text-left hover:bg-white/5 transition-colors"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className={`p-2 rounded-lg ${isActive ? 'bg-yellow-500 text-black' : 'bg-gray-800 text-gray-400'}`}>
+                                <Icon />
+                            </div>
+                            <div>
+                                <h3 className={`font-bold uppercase tracking-wide ${isActive ? 'text-white' : 'text-gray-400'}`}>{title}</h3>
+                                {!isActive && <p className="text-xs text-gray-500 mt-1">Click to expand strategy module</p>}
+                            </div>
+                        </div>
+                        {isActive ? <Icons.ChevronUp /> : <Icons.ChevronDown />}
+                    </button>
+                    
+                    {isActive && (
+                        <div className="p-4 border-t border-gray-700/50 animate-fadeIn">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Inputs Column */}
+                                <div className="space-y-4">
+                                    <h4 className="text-xs text-yellow-500 uppercase tracking-widest font-bold mb-3">Strategy Levers</h4>
+                                    {children}
+                                </div>
+                                
+                                {/* Outputs Column */}
+                                <div className="bg-black/30 p-4 rounded-lg border border-gray-700 relative">
+                                    <div className="absolute top-2 right-2">
+                                        <InsightTrigger onClick={() => onOpenInsight(insightKey)} />
+                                    </div>
+                                    <h4 className="text-xs text-green-400 uppercase tracking-widest font-bold mb-3">Projected Impact</h4>
+                                    <div className="grid grid-cols-2 gap-3 mb-4">
+                                        {kpiData.map((kpi, idx) => (
+                                            <div key={idx} className="p-2 bg-gray-800/50 rounded">
+                                                <div className="text-xs text-gray-400">{kpi.label}</div>
+                                                <div className="text-lg font-bold text-white">{kpi.value}</div>
+                                                <div className="text-xs text-gray-500">{kpi.sub}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="p-3 bg-yellow-900/20 border border-yellow-700/30 rounded text-sm text-yellow-200/80 italic cursor-pointer hover:bg-yellow-900/30 transition-colors" onClick={() => onOpenInsight(insightKey)}>
+                                        "{parseMarkdown(outputs.insight)}" <span className="ml-1 text-xs text-yellow-500 uppercase font-bold not-italic hover:underline">(Read Analysis)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const ScenarioTab = ({ active, type, onClick }) => {
+            let colors = "";
+            if (type === 'baseline') colors = active ? "bg-gray-600 text-white border-gray-400" : "bg-gray-800 text-gray-400 border-transparent";
+            if (type === 'worst') colors = active ? "bg-red-900/50 text-red-200 border-red-500" : "bg-gray-800 text-gray-400 border-transparent";
+            if (type === 'best') colors = active ? "bg-yellow-600/50 text-yellow-200 border-yellow-500" : "bg-gray-800 text-gray-400 border-transparent";
+
+            const labels = { baseline: "Baseline", worst: "Adverse Case", best: "Best Case" };
+
+            return (
+                <button 
+                    onClick={onClick}
+                    className={`flex-1 py-3 px-4 text-sm font-bold uppercase tracking-wider border-b-2 transition-all ${colors}`}
+                >
+                    {labels[type]}
+                </button>
+            );
+        };
+
+        // --- Main App Logic ---
+
+        const Dashboard = () => {
+            const [scenario, setScenario] = useState('baseline');
+            const [activeInsight, setActiveInsight] = useState(null);
+            
+            // Global Strategy Controls
+            const [globalInputs, setGlobalInputs] = useState({
+                communityBudget: 25,
+                execVisibility: 20,
+                influencerIndex: 20,
+                digitalEfficiency: 30,
+                gameDayInvest: 20
+            });
+
+            // Module Inputs
+            const [heritageInputs, setHeritageInputs] = useState({ marketing: 30, culturalDepth: 20 });
+            const [esportsInputs, setEsportsInputs] = useState({ utilization: 10, streaming: 20 });
+            const [clinicInputs, setClinicInputs] = useState({ volume: 50, partnerships: 20 });
+            const [tourneyInputs, setTourneyInputs] = useState({ scale: 20, sponsorship: 10 });
+
+            const [activeModule, setActiveModule] = useState(null);
+
+            const handleReset = () => {
+                const baselineValues = { communityBudget: 25, execVisibility: 20, influencerIndex: 20, digitalEfficiency: 30, gameDayInvest: 20 };
+                setScenario('baseline');
+                setGlobalInputs(baselineValues);
+            };
+
+            // Hoisted Tournament Logic
+            const getTeamsCount = (scale) => {
+                // Map 0-100 slider to realistic bracket sizes
+                if (scale < 30) return 16;
+                if (scale < 60) return 32;
+                if (scale < 85) return 64;
+                return 96; // Massive multi-venue event
+            };
+            
+            const teamsCount = useMemo(() => getTeamsCount(tourneyInputs.scale), [tourneyInputs.scale]);
+            
+            const entryFee = useMemo(() => scenario === 'worst' ? 350 : scenario === 'best' ? 750 : 550, [scenario]);
+            
+            const tourneyGross = useMemo(() => {
+                 // Teams * Fee + (Sponsorship based on scale * scenario)
+                 // REVISED SPONSORSHIP BASE: $800 multiplier -> High sponsorship value
+                 const sponsorBase = tourneyInputs.sponsorship * 1200; 
+                 const sponsorMult = scenario === 'best' ? 1.5 : scenario === 'worst' ? 0.5 : 1.0;
+                 return (teamsCount * entryFee) + (sponsorBase * sponsorMult);
+            }, [teamsCount, entryFee, tourneyInputs.sponsorship, scenario]);
+
+            // Simulation Engine
+            const metrics = useMemo(() => {
+                // Base Modifiers
+                let multiplier = 1.0;
+                if (scenario === 'worst') multiplier = 0.7;
+                if (scenario === 'best') multiplier = 1.4;
+
+                // Interdependence Logic
+                const heritageBoost = (globalInputs.communityBudget * 0.5) + (globalInputs.influencerIndex * 0.3) + heritageInputs.marketing;
+                const clinicBoost = (globalInputs.communityBudget * 0.4) + (globalInputs.execVisibility * 0.4) + clinicInputs.partnerships;
+                const gameDayScore = globalInputs.gameDayInvest + (heritageBoost * 0.2);
+
+                // Calculations
+                // NEW: ADD DIGITAL EFFICIENCY TO ATTENDANCE CALC
+                const baseAttendance = 1473; 
+                // Digital Efficiency is now a direct driver of attendance growth (conversion)
+                const attendanceGrowth = ((gameDayScore + (globalInputs.digitalEfficiency * 0.3)) * 15) * multiplier; 
+                const totalAttendance = Math.min(5000, Math.round(baseAttendance + attendanceGrowth));
+                
+                const revenuePerFan = 45; 
+                const eventRevenue = totalAttendance * revenuePerFan * 10; 
+                
+                const offSeasonRev = ((esportsInputs.utilization * 2000) + (tourneyInputs.scale * 1500)) * multiplier;
+
+                // BRAND PENETRATION LOGIC REFINEMENT
+                // Increased weight of digital efficiency (0.4) as per user request
+                // Included gameDayInvest * 0.2 (Word of mouth impact)
+                const penetration = Math.min(100, Math.round(
+                    (globalInputs.digitalEfficiency * 0.3) + 
+                    (globalInputs.influencerIndex * 0.3) + 
+                    (globalInputs.gameDayInvest * 0.2) + 
+                    (heritageBoost * 0.1) + 
+                    10
+                ));
+
+                // CORPORATE SPONSORSHIP REVENUE
+                // Base: $4k per Visibility Point. 
+                // Kicker: $50 per Fan Attendance (Eyeballs).
+                const franchiseSponsorship = (globalInputs.execVisibility * 4000) + (totalAttendance * 50);
+
+                return {
+                    y1: {
+                        attendance: totalAttendance,
+                        revenue: Math.round(eventRevenue + offSeasonRev + franchiseSponsorship),
+                        penetration: penetration
+                    },
+                    y3: {
+                        attendance: Math.min(5000, Math.round(totalAttendance * 1.25)), 
+                        // Year 3 Sponsorship grows by 50% as relationships mature
+                        revenue: Math.round((eventRevenue + offSeasonRev) * 1.35 + (franchiseSponsorship * 1.5)),
+                        penetration: Math.min(100, Math.round(penetration * 1.2))
+                    },
+                    y5: {
+                        attendance: Math.min(5000, Math.round(totalAttendance * 1.4)), 
+                        // Year 5 Sponsorship doubles as long-term deals kick in
+                        revenue: Math.round((eventRevenue + offSeasonRev) * 1.6 + (franchiseSponsorship * 2.0)),
+                        penetration: Math.min(100, Math.round(penetration * 1.4))
+                    }
+                };
+            }, [scenario, globalInputs, heritageInputs, esportsInputs, clinicInputs, tourneyInputs]);
+
+            // DYNAMIC INSIGHT GENERATION
+            // Moved to useMemo to prevent re-creation on every render and ensure it's defined before usage
+            
+            // Calculate heritage state outside useMemo to make it available for the main render
+            const getHeritageTimelineState = () => {
+                if (heritageInputs.marketing > 60) return "high";
+                if (heritageInputs.marketing < 30) return "low";
+                return "mid";
+            };
+            const heritageState = getHeritageTimelineState();
+
+            // Function to generate the Projected Impact string dynamically
+            const getTacticalOutput = (moduleType, inputs) => {
+                // Heritage Logic
+                if (moduleType === 'heritage') {
+                    if (scenario === 'worst') return "**Risk:** Alienating core fanbase due to low budget.";
+                    if (scenario === 'best' && inputs.marketing > 60) return "**Dominant:** Festivals drive season tickets.";
+                    if (inputs.marketing < 30) return "**Invisible:** Events lack market penetration.";
+                    if (inputs.marketing > 70 && inputs.culturalDepth < 30) return "**Tokenism:** High visibility but low authenticity risk.";
+                    return "**Standard:** Incremental growth only.";
+                }
+                
+                // Esports Logic
+                if (moduleType === 'esports') {
+                    if (scenario === 'worst') return "**Cost Sink:** High risk of operational loss.";
+                    if (inputs.utilization > 60) return "**Aggressive:** Monetizing 'Dark Days' at CAA.";
+                    if (inputs.streaming > 60) return "**Global Reach:** Building digital-first fanbase.";
+                    return "**Conservative:** Limited to occasional events.";
+                }
+
+                // Clinics Logic
+                if (moduleType === 'clinics') {
+                    if (inputs.volume > 20 && inputs.partnerships < 30) return "**Bottleneck:** High volume, low school access.";
+                    if (scenario === 'best' && inputs.volume > 20) return "**Pipeline:** 'Rookie Badger' dominates region.";
+                    if (inputs.partnerships < 20) return "**Warning:** High volume, low conversion.";
+                    return "**Optimized:** Strong school-to-arena pipeline.";
+                }
+
+                // Tournaments Logic
+                if (moduleType === 'tourney') {
+                    if (scenario === 'worst') return "**Liability:** High risk with low attendance.";
+                    if (inputs.sponsorship < 20 && inputs.scale > 20) return "**Low Margin:** High scale, low sponsor support.";
+                    if (scenario === 'best' && inputs.scale > 20) return "**High Yield:** 'The Badger Cup' attracts major sponsors.";
+                    return "**Regional:** Standard local tournament.";
+                }
+                
+                return "Analysis pending...";
+            };
+
+
+            const insights = useMemo(() => {
+                const att = metrics.y1.attendance;
+                const budget = globalInputs.communityBudget;
+                const revY5 = metrics.y5.revenue;
+                
+                // Helper to calc module projections
+                const calcProj = (base, multiplier) => {
+                    return {
+                        y1: Math.round(base * multiplier),
+                        y3: Math.round(base * multiplier * 1.3),
+                        y5: Math.round(base * multiplier * 1.6)
+                    };
+                };
+
+                const scenMult = scenario === 'worst' ? 0.7 : scenario === 'best' ? 1.4 : 1.0;
+
+                // Heritage Calculations
+                // NEW REALISTIC FORMULA: Base impact much higher (Tentpole Events)
+                // Marketing and Depth inputs (0-100) now drive towards a $1M+ potential
+                // BASE: (5000 * 100) / 100 is way too high.
+                // Logic: 50 * 5000 = 250,000.
+                const heritageBase = (heritageInputs.marketing * 5000) + (heritageInputs.culturalDepth * 3000); 
+                const heritageProj = calcProj(heritageBase, scenMult);
+
+                // Esports Calculations
+                // Base: Utilization % of ~50 available dates * $5k revenue/day
+                const esportsBase = (esportsInputs.utilization * 5000) + (esportsInputs.streaming * 200);
+                const esportsProj = {
+                   y1: Math.round(esportsBase * 0.4 * scenMult), // Y1 is 40% of potential
+                   y3: Math.round(esportsBase * 1.0 * scenMult), // Y3 is 100%
+                   y5: Math.round(esportsBase * 1.6 * scenMult)  // Y5 is 160%
+                };
+
+                // Clinic Calculations (Youth)
+                // Base: Volume (max 50 clinics) * 60 kids avg
+                // Volume input 0-100
+                // REVISED: Add a baseline of 500 kids (Warm Market)
+                const clinicVolBase = (clinicInputs.volume * 50) + 1200; // Increased baseline for warm market
+                const clinicProj = {
+                     y1: Math.round(clinicVolBase * scenMult),
+                     y3: Math.round(clinicVolBase * 1.25 * scenMult),
+                     y5: Math.round(clinicVolBase * 1.5 * scenMult)
+                };
+                
+                // Ticket Conversion (Family Bundles)
+                // 30% max base conversion if partnerships are high
+                // REVISED: Cap at 25% even in best case to be realistic. Base is ~8-10%
+                // NEW LOGIC: Volume also impacts conversion (momentum/buzz/trust)
+                // If Volume is high, brand is trusted -> Conversion goes up.
+                const conversionBase = 5 + (clinicInputs.partnerships / 5) + (clinicInputs.volume / 20); 
+                const conversionProj = {
+                    y1: Math.min(25, Math.round(conversionBase * 0.6 * scenMult)), // Trust building phase (lower)
+                    y3: Math.min(25, Math.round(conversionBase * 0.9 * scenMult)), 
+                    y5: Math.min(25, Math.round(conversionBase * 1.2 * scenMult))
+                };
+                
+                // --- NEW REVENUE CALCULATION FOR CLINICS ---
+                // Avg Ticket Bundle Price: $150
+                // Revenue = Participants * (Conversion Rate / 100) * 150
+                const clinicRevY1 = Math.round(clinicProj.y1 * (conversionProj.y1 / 100) * 150);
+                const clinicRevY3 = Math.round(clinicProj.y3 * (conversionProj.y3 / 100) * 150);
+                const clinicRevY5 = Math.round(clinicProj.y5 * (conversionProj.y5 / 100) * 150);
+
+                // Tournament Calculations - use hoisted vars
+                const tourneyProj = calcProj(tourneyGross, scenMult);
+                
+                // --- SCENARIO SPECIFIC TEXT GENERATORS ---
+                
+                const getAttendanceText = () => {
+                    if (scenario === 'worst') {
+                        return {
+                            logic: "**Ghost Town Effect:** The model diagnoses a critical lack of community trust. Marketing fails to penetrate cultural silos, leading to a reliance on a shrinking base of die-hard fans.",
+                            impact: `Adverse conditions cap growth. High churn expected. Revenue projection assumes significant discounting to fill seats.`,
+                            engagement: "Negative feedback loop: Low attendance creates a poor atmosphere, further discouraging return visits."
+                        };
+                    } else if (scenario === 'best') {
+                        return {
+                            logic: "**The School Day Game Effect:** This scenario assumes the energy of the capacity School Day game becomes the norm. The 'Tentpole Strategy' turns games into must-attend cultural events.",
+                            impact: `Viral growth drives attendance. Premium seating sells out. Concession revenue doubles due to higher dwell time.`,
+                            engagement: "Super-Group Atmosphere: The arena becomes a high-energy destination for South Asian, Caribbean, and Filipino youth."
+                        };
+                    } else { // Baseline
+                        return {
+                            logic: "**Trust Re-Building:** Steady, incremental improvement. The strategy focuses on recovering the South Asian core while slowly building credibility with the Black/Caribbean community.",
+                            impact: `Organic growth of **+12-22%**. Standard marketing yields predictable, linear returns. Revenue stabilizes but doesn't spike.`,
+                            engagement: "Standard sports atmosphere. Good for basketball fans, but not yet a 'Must-Attend' for the general public."
+                        };
+                    }
+                };
+                const attText = getAttendanceText();
+
+                const getRevenueY3Text = () => {
+                     if (scenario === 'worst') {
+                        return {
+                            logic: "**Discount Reliance:** The model warns of heavy reliance on discounted tickets to maintain optics. Sponsorship yields are low as partners see empty seats.",
+                            impact: "Cash flow concern. Heavy reliance on league subsidies. Revenue relies almost entirely on gate receipts."
+                        };
+                    } else if (scenario === 'best') {
+                        return {
+                            logic: "**Diversified Powerhouse:** Highlights the success of **'The Badger Cup'** and **Esports** as major revenue drivers, reducing reliance on game-day weather/performance.",
+                            impact: "High-yield sponsorship from national brands. Premium per-capita spending on merchandise and F&B."
+                        };
+                    } else { // Baseline
+                        return {
+                            logic: "**Linear Diversification:** Revenue grows in lockstep with operational effort. Esports and Clinics contribute, but don't yet eclipse gate receipts.",
+                            impact: "Diversification is present but slow. 'The Badger Cup' breaks even. Gate receipts remain the primary lifeline."
+                        };
+                    }
+                };
+                const rev3Text = getRevenueY3Text();
+
+                const getRevenueY5Text = () => {
+                     if (scenario === 'worst') {
+                        return {
+                            logic: "**Stagnation Risk:** Flags potential franchise viability concerns. The brand fails to evolve with city demographics, leading to a slow bleed of resources.",
+                            impact: "Costs rise faster than revenue. Risk of ownership group seeking exit or relocation."
+                        };
+                    } else if (scenario === 'best') {
+                        return {
+                            logic: "**The Winnipeg Model:** Status achieved—top-tier league revenue and global merchandise reach. The team is a profitable, self-sustaining entity.",
+                            impact: "Massive merchandise revenue. Season ticket waiting list. Franchise valuation triples."
+                        };
+                    } else { // Baseline
+                        return {
+                            logic: "**Operational Sustainability:** A mature, stable franchise. Not a 'cash cow', but self-sufficient. Corporate box renewals stabilize at ~70%.",
+                            impact: "Stability. The team breaks even or turns a small profit. Moderate corporate support from local logistics firms."
+                        };
+                    }
+                };
+                const rev5Text = getRevenueY5Text();
+
+                const getBrandText = () => {
+                     if (scenario === 'worst') {
+                        return {
+                            logic: "**Niche Product:** Identifies the team as irrelevant to the broader demographic. Struggling to break beyond 'hardcore basketball' fans.",
+                            impact: "Brand awareness is static. High churn rate among casual fans who don't feel a connection."
+                        };
+                    } else if (scenario === 'best') {
+                        return {
+                            logic: "**Civic Institution:** Defines the team as integrated into the daily life of Brampton. Identity fused with the South Asian, Black, and Filipino communities.",
+                            impact: "High emotional equity. The team is culturally synonymous with the city. 'We Are Brampton' becomes a reality."
+                        };
+                    } else { // Baseline
+                        return {
+                            logic: "**Local Recognition:** Moving from 'Who are they?' to 'That basketball team at CAA.' Known by sports fans, but not yet 'Our Team' for the wider city.",
+                            impact: "Slow but steady brand equity growth. Establishing a foothold, but vulnerable to competition."
+                        };
+                    }
+                };
+                const brandText = getBrandText();
+
+
+                return {
+                    attendance: {
+                        title: `Avg Attendance Analysis (${scenario === 'baseline' ? 'Baseline' : scenario === 'best' ? 'Best Case' : 'Adverse Case'})`,
+                        sections: [
+                            { header: "Strategic Logic", icon: Icons.BookOpen, content: attText.logic },
+                            { header: "Financial Impact", icon: Icons.DollarSign, content: attText.impact },
+                            {
+                                header: "Dynamic Engagement",
+                                icon: Icons.Zap,
+                                content: `Current inputs project a Year 1 attendance of **${att.toLocaleString()}**. ${att < 2000 ? "WARNING: This remains in the 'Ghost Town' danger zone." : att > 3500 ? "SUCCESS: This projection approaches the 'School Day Game' capacity benchmark." : "STATUS: Stabilizing, but not yet optimizing capacity."}`
+                            },
+                            {
+                                header: "Attendee Profile",
+                                icon: Icons.Users,
+                                content: "Shift focus from 'Hardcore Basketball Fan' (niche) to 'Brampton Families' (mass market). The target is the 36-year-old parent looking for affordable, safe, culturally relevant entertainment for their children."
+                            }
+                        ]
+                    },
+                    demographics: {
+                        title: `Brand Penetration Analysis (${scenario === 'baseline' ? 'Baseline' : scenario === 'best' ? 'Best Case' : 'Adverse Case'})`,
+                        sections: [
+                            { header: "Strategic Diagnosis", icon: Icons.Activity, content: brandText.logic },
+                            { header: "Projected Outcome", icon: Icons.TrendingUp, content: brandText.impact },
+                            { header: "Demographic Reach", icon: Icons.Users, content: "Focus on the three primary minority groups: **South Asian (52%)**, **Black/Caribbean (13%)**, and **Filipino (3%)**." },
+                            { header: "Actionable Insight", icon: Icons.Zap, content: "To move from Niche to Institution, marketing must stop selling 'basketball' and start selling 'community identity'." }
+                         ]
+                    },
+                    revenue: {
+                        title: `Revenue Outlook Y3 (${scenario === 'baseline' ? 'Baseline' : scenario === 'best' ? 'Best Case' : 'Adverse Case'})`,
+                        sections: [
+                            { header: "Strategic Logic", icon: Icons.BookOpen, content: rev3Text.logic },
+                            { header: "Financial Impact", icon: Icons.DollarSign, content: rev3Text.impact },
+                            {
+                                header: "Dynamic Engagement",
+                                icon: Icons.Zap,
+                                content: "Diversification reduces risk. If the on-court team struggles, revenue from clinics and esports remains stable, protecting the bottom line from win/loss volatility."
+                            },
+                            {
+                                header: "Attendee Profile",
+                                icon: Icons.Users,
+                                content: "Targets 'Active Participants' (youth players, gamers) rather than just 'Passive Spectators'. These customers have higher lifetime value (LTV) due to recurring registration fees."
+                            }
+                        ]
+                    },
+                    revenueY5: {
+                        title: `Revenue Outlook Y5 (${scenario === 'baseline' ? 'Baseline' : scenario === 'best' ? 'Best Case' : 'Adverse Case'})`,
+                        sections: [
+                            { header: "Strategic Logic", icon: Icons.BookOpen, content: rev5Text.logic },
+                            { header: "Financial Impact", icon: Icons.DollarSign, content: rev5Text.impact },
+                            {
+                                header: "Dynamic Engagement",
+                                icon: Icons.Zap,
+                                content: "The brand becomes a civic institution. Revenue is generated not just by the team, but by the *platform*—hosting third-party events, selling data insights, and licensing the brand for local academies."
+                            },
+                            {
+                                header: "Attendee Profile",
+                                icon: Icons.Users,
+                                content: "Corporate Clients & Season Ticket Holders. The mix shifts to 60% recurring revenue (B2B) and 40% transactional revenue (B2C)."
+                            }
+                        ]
+                    },
+                    // ... (Esports, Heritage, Clinics, Tournaments remain largely the same, ensuring they use valid variable references) ...
+                    esports: {
+                        title: "Esports & Gaming: The Digital Expansion",
+                        timeline: {
+                            y1: {
+                                output: formatCurrency(esportsProj.y1),
+                                desc: scenario === 'worst' ? "**Pilot Failure:** Low engagement leads to cancellation." : "**Launch:** Pilot 'Badger LAN' series.",
+                                details: {
+                                    focus: "Audience Acquisition Phase (Loss Leader)",
+                                    financials: `Gross Revenue: ${formatCurrency(esportsProj.y1)}. **Low ARPU (~$15/fan)** as 90% of 'Reach' engages via free streams. Revenue limited to physical entry fees.`,
+                                    milestones: ["Successful execution of 2 LAN events", "Establish Twitch channel presence"],
+                                    risks: "Technical failure (Wifi outages) damaging brand reputation with gamers."
+                                }
+                            },
+                            y3: {
+                                output: formatCurrency(esportsProj.y3),
+                                desc: scenario === 'best' ? "**Pro League:** Launch regional league with big sponsors." : "**Growth:** Establish recurring monthly tournaments.",
+                                details: {
+                                    focus: "Revenue Stabilization Phase",
+                                    financials: `Gross Revenue: ${formatCurrency(esportsProj.y3)}. Sponsorships begin to offset operational costs. ARPU increases to ~$25.`,
+                                    milestones: ["1,000+ Discord members", "Sponsorship from hardware partner (ASUS/MSI)"],
+                                    risks: "Conversion Friction: Difficulty moving 'at-home' gamers to physical venue tickets."
+                                }
+                            },
+                            y5: {
+                                output: formatCurrency(esportsProj.y5),
+                                desc: "**Maturity:** Global streaming rights & major IP.",
+                                details: {
+                                    focus: "High-Margin Monetization Phase",
+                                    financials: `Gross Revenue: ${formatCurrency(esportsProj.y5)}. 40% from digital ad revenue/streaming rights (High Margin).`,
+                                    milestones: ["'Honey Badgers Gaming' becomes a recognized sub-brand", "Host National Finals"],
+                                    risks: "Platform shifts (e.g., decline of Twitch) requiring pivot."
+                                }
+                            }
+                        },
+                        sections: [
+                            {
+                                header: "Strategic Logic",
+                                icon: Icons.BookOpen,
+                                content: `The Honey Badgers leverage a "Hub-and-Spoke" model: hosting city-wide qualifiers at community centers/schools (The "Spokes") leading to a massive "Championship Weekend" at the CAA Centre (The "Hub"). This integrates the team into the daily lives of youth outside the arena, using gaming as the handshake.`
+                            },
+                            {
+                                header: "Financial Impact",
+                                icon: Icons.DollarSign,
+                                content: `Sponsorship Aggregation: Unlocks a new revenue stream where brands sponsor the entire city-wide tour, not just the final event. Gross Revenue Potential: **${formatCurrency(esportsProj.y3)} - ${formatCurrency(esportsProj.y5)}** annually at maturity.`
+                            },
+                            {
+                                header: "Gap Analysis",
+                                icon: Icons.Search,
+                                type: "gap",
+                                content: esportsInputs.utilization < 25 
+                                    ? "• **Under-utilization:** Venue sits empty 80% of off-season.\n• **Digital Presence:** Lack of Twitch/Discord integration misses Gen Z engagement."
+                                    : "• **Infrastructure:** High volume requires robust fiber internet backbone at CAA Centre.\n• **Staffing:** Need dedicated esports event manager."
+                            },
+                            {
+                                header: "Risk Assessment",
+                                icon: Icons.AlertTriangle,
+                                type: "risk",
+                                content: esportsInputs.streaming < 40 
+                                    ? "• **Invisibility:** Without streaming spend, events are local-only and miss global sponsorship potential.\n• **Brand Dilution:** Low-quality production hurts the 'Pro' image."
+                                    : "• **Cost Overrun:** High production values yield diminishing returns without sponsor backing."
+                            },
+                            {
+                                header: "Tactical Recommendations",
+                                icon: Icons.ClipboardList,
+                                type: "rec",
+                                content: "• **Community Center Qualifiers:** Host low-cost satellites at local gyms/libraries.\n• **Finals at CAA:** Make the championship a 'Spectacle' with pro-lighting/sound."
+                            }
+                        ]
+                    },
+                    heritage: {
+                        title: "Heritage Series: Desi Dunk, Puso Night & Caribbean Carnival",
+                        timeline: {
+                            y1: {
+                                output: formatCurrency(heritageProj.y1),
+                                desc: scenario === 'best' ? "**Sold Out:** All heritage nights at capacity." : "**Launch:** Pilot 'Desi Dunk' event.",
+                                details: {
+                                    focus: "Cultural Authenticity & Trust Building",
+                                    financials: `Revenue: ${formatCurrency(heritageProj.y1)}. Driven by **Gate Receipts + Custom Merch**.`,
+                                    milestones: ["Establish 'Heritage Advisory Board'", "First sell-out 'Desi Dunk'"],
+                                    risks: "Accusations of tokenism if community leaders aren't involved in planning."
+                                }
+                            },
+                            y3: {
+                                output: formatCurrency(heritageProj.y3),
+                                desc: "**Expansion:** Add quarterly cultural festivals.",
+                                details: {
+                                    focus: "Market Penetration & Merchandise",
+                                    financials: `Revenue: ${formatCurrency(heritageProj.y3)}. 30% from custom heritage jersey sales & F&B lift.`,
+                                    milestones: ["Launch 'Puso Night' jersey collection", "Official partnership with Carabram"],
+                                    risks: "Saturating the calendar with too many theme nights."
+                                }
+                            },
+                            y5: {
+                                output: formatCurrency(heritageProj.y5),
+                                desc: "**Global Brand:** Strategic Digital Partnerships & Export.",
+                                details: {
+                                    focus: "International Brand Equity & Content Distribution",
+                                    financials: `Revenue: ${formatCurrency(heritageProj.y5)}. Driven by **International Merch Sales** & digital ad inventory via partner streams.`,
+                                    milestones: ["Official 'Sister City' digital watch parties", "Global distribution via CEBL+ partnerships"],
+                                    risks: "Logistics costs of international shipping eating margins."
+                                }
+                            }
+                        },
+                        sections: [
+                            {
+                                header: "Strategic Logic",
+                                icon: Icons.BookOpen,
+                                content: scenario === 'worst'
+                                    ? "**Defensive Consolidation:** Focus only on the largest demographic (South Asian) to ensure solvency. Pause expansion into niche markets."
+                                    : scenario === 'best'
+                                    ? "**City-Wide Festival Strategy:** Transform game nights into full-day cultural holidays. Integrate food, music, and sport into a singular destination event."
+                                    : `Evolution beyond superficial theme nights. The strategy integrates Brampton's three pillars: South Asian (Desi Dunk), Filipino (Puso Night), and **Black/Caribbean (Caribbean Carnival / Afro-Hoops)**.`
+                            },
+                            {
+                                header: "Financial Impact",
+                                icon: Icons.DollarSign,
+                                content: `The 'Winnipeg Model' proves that cultural alignment drives volume. Heritage nights are projected to be **'Tentpole Events'** (Sell-outs). \n\n**Revenue Projection (Maturity):**\n• Gate: **$500k - $800k** (4 major nights)\n• Merch: **$250k** (Custom Jerseys/Apparel)\n• Sponsorship: **$150k** (Title Partners)\n\nCaribbean/African nights specifically tap into the 12.6% Black population, creating merchandising opportunities for jerseys featuring Kente cloth or vibrant Carnival patterns.`
+                            },
+                            {
+                                header: "Gap Analysis",
+                                icon: Icons.Search,
+                                type: "gap",
+                                content: heritageInputs.marketing < 40
+                                    ? "• **Media Blind Spot:** Insufficient spend in ethnic media channels (e.g., PTC Punjabi, G98.7 FM).\n• **Representation:** Advisory board lacks direct representation from Caribbean associations."
+                                    : "• **Authenticity Check:** High marketing without deep cultural depth risks appearing as a 'money grab'."
+                            },
+                            {
+                                header: "Risk Assessment",
+                                icon: Icons.AlertTriangle,
+                                type: "risk",
+                                content: heritageInputs.culturalDepth < 30
+                                    ? "• **Tokenism Risk:** Superficial events (just music/food) without community ownership can backfire and alienate leaders.\n• **Turnout:** Low pre-sales if community leaders don't endorse the event."
+                                    : "• **Operational Complexity:** Managing multiple distinct cultural committees requires significant staff time."
+                            },
+                            {
+                                header: "Tactical Recommendations",
+                                icon: Icons.ClipboardList,
+                                type: "rec",
+                                content: heritageInputs.marketing < 50
+                                    ? "• **Hire Liaisons:** Recruit 'Community Ambassadors' from target demographics.\n• **Co-Creation:** Form a 'Heritage Advisory Board' to plan events *with* the community, not *for* them."
+                                    : "• **Merch Drop:** Launch limited edition 'Culture Collection' jerseys.\n• **Influencer Seeding:** Send care packages to key local cultural influencers."
+                            }
+                        ]
+                    },
+                    clinics: {
+                        title: "Grassroots Pipeline: The Rookie Badger",
+                        outlook: { // Explicit Outlook Block as requested
+                            y1: `${clinicProj.y1.toLocaleString()} Youth`,
+                            y3: `${clinicProj.y3.toLocaleString()} Youth`,
+                            y5: `${clinicProj.y5.toLocaleString()} Youth`,
+                            note: "Projected annual unique participants."
+                        },
+                        timeline: {
+                            y1: {
+                                output: `${clinicProj.y1.toLocaleString()} Youth`,
+                                desc: "**Trust:** Establish 'Rookie Badger' program.",
+                                details: {
+                                    focus: "Acquisition & Data Collection",
+                                    financials: `**Family Ticket Revenue:** ${formatCurrency(clinicRevY1)}. **Conversion Rate:** ${conversionProj.y1}%. Focus is on acquiring parent email data. Revenue is secondary to database growth.`,
+                                    milestones: ["Launch 'Rookie Badger' ID cards", "First 1,200 signups (Warm Market)", "Secure 5 School Gym Permits"],
+                                    risks: "Low conversion from free clinic to paid ticket."
+                                }
+                            },
+                            y3: {
+                                output: `${clinicProj.y3.toLocaleString()} Youth`,
+                                desc: "**Scale:** Expand to 50+ schools in Peel.",
+                                details: {
+                                    focus: "Retention & Conversion",
+                                    financials: `**Family Ticket Revenue:** ${formatCurrency(clinicRevY3)}. **Conversion Rate:** ${conversionProj.y3}%. Profitable. Family ticket bundles become a standardized product for clinic parents.`,
+                                    milestones: ["Exclusive partnership with Peel District School Board", "Launch 'Elite' tier camps for advanced players"],
+                                    risks: "Coach burnout from high volume."
+                                }
+                            },
+                            y5: {
+                                output: `${clinicProj.y5.toLocaleString()} Youth`,
+                                desc: "**Dominance:** Primary youth dev pipeline in Ontario.",
+                                details: {
+                                    focus: "Talent Development & Brand Loyalty",
+                                    financials: `**Family Ticket Revenue:** ${formatCurrency(clinicRevY5)}. **Conversion Rate:** ${conversionProj.y5}%. High Profit. 'Rookie Badgers' creates generational fans who buy merchandise and season tickets.`,
+                                    milestones: ["Alumni drafted to NCAA/USports", "5,000+ active members in database"],
+                                    risks: "Competition from private prep schools."
+                                }
+                            }
+                        },
+                        sections: [
+                            {
+                                header: "Strategic Logic",
+                                icon: Icons.BookOpen,
+                                content: `Youth basketball is the long-term funnel. The 'Rookie Badger' program converts every clinic participant into a data point. With volume set to **${clinicInputs.volume} clinics**, we project a pipeline of **${(clinicInputs.volume * 60).toLocaleString()} youth annually.**\n\n*Note: High baseline reflects the existing 15,000+ youth player base in Peel Region.*`
+                            },
+                            {
+                                header: "Financial Impact",
+                                icon: Icons.DollarSign,
+                                content: `**The Conversion Economy:**\n• Volume: **${clinicProj.y1.toLocaleString()}** (Year 1) to **${clinicProj.y5.toLocaleString()}** (Year 5) participants.\n• LTV: A family engaged at age 10 is worth **$5,000+** over a decade.\n• Immediate Revenue: If ${conversionProj.y1}% convert to a $100 bundle, that generates immediate cash flow.`
+                            },
+                            {
+                                header: "Gap Analysis",
+                                icon: Icons.Search,
+                                type: "gap",
+                                content: clinicInputs.partnerships < 30
+                                    ? "• **Data Loss:** Missing CRM integration to track kids from 'gym floor' to 'ticket purchase'.\n• **School Access:** Weak relationships with Peel District School Board limits access to gyms."
+                                    : "• **Follow-up:** Lack of automated email nurturing for parents after the clinic ends."
+                            },
+                            {
+                                header: "Risk Assessment",
+                                icon: Icons.AlertTriangle,
+                                type: "risk",
+                                content: clinicInputs.volume > 25
+                                    ? "• **Burnout:** Player fatigue if pros are required at too many clinics.\n• **Quality Control:** Diluted instruction quality at high volume."
+                                    : "• **Irrelevance:** Low volume fails to make a dent in the massive youth market."
+                            },
+                            {
+                                header: "Tactical Recommendations",
+                                icon: Icons.ClipboardList,
+                                type: "rec",
+                                content: "• **The 'Rookie Badger' Card:** Issue physical ID cards to kids that grant perks (free popcorn) to drive retention.\n• **Parent Funnel:** Collect parent emails for exclusive 'Camp Parent' ticket offers."
+                            }
+                        ]
+                    },
+                    tournaments: {
+                        title: "Basketball Tournament: The Badger Cup",
+                        timeline: {
+                            y1: {
+                                output: formatCurrency(tourneyProj.y1),
+                                desc: "**Launch:** Inaugural 'The Badger Cup'.",
+                                details: {
+                                    focus: "Operational Excellence & Brand Launch",
+                                    financials: `Revenue: ${formatCurrency(tourneyProj.y1)}. Mostly registration fees.`,
+                                    milestones: ["Successfully host 50 teams", "Positive feedback from coaches"],
+                                    risks: "Logistical failure (scheduling delays) damaging reputation."
+                                }
+                            },
+                            y3: {
+                                output: formatCurrency(tourneyProj.y3),
+                                desc: "**Growth:** Expand to 100+ teams.",
+                                details: {
+                                    focus: "Regional Expansion & Sponsorship",
+                                    financials: `Revenue: ${formatCurrency(tourneyProj.y3)}. 20% from local sponsors.`,
+                                    milestones: ["Attract top GTA club teams", "Secure 'Presented By' sponsor"],
+                                    risks: "Venue capacity limits at CAA Centre."
+                                }
+                            },
+                            y5: {
+                                output: formatCurrency(tourneyProj.y5),
+                                desc: "**Flagship:** Premier Ontario youth event.",
+                                details: {
+                                    focus: "National Prestige & Scouting Hub",
+                                    financials: `Revenue: ${formatCurrency(tourneyProj.y5)}. Premium entry fees & hotel kickbacks.`,
+                                    milestones: ["NCAA/USports scouts in attendance", "Teams traveling from US/International"],
+                                    risks: "Insurance liability scaling with event size."
+                                }
+                            }
+                        },
+                        sections: [
+                            {
+                                header: "Strategic Logic",
+                                icon: Icons.BookOpen,
+                                content: "Consolidate the fragmented regional tournament scene into a single flagship event: 'The Badger Cup'. This positions the Honey Badgers not just as a pro team, but as the **'Apex Predator'** of the local basketball ecosystem."
+                            },
+                            {
+                                header: "Financial Impact",
+                                icon: Icons.DollarSign,
+                                content: `Registration Volume: At scale ${tourneyInputs.scale}, we anticipate **${teamsCount} teams**. \n\n• **Est. Revenue:** ${formatCurrency(tourneyGross)} per Tournament Weekend (Total Gross from Entry Fees).\n• **Pricing:** $${entryFee}/team based on ${scenario === 'best' ? 'National Prestige' : 'Local Competitive Market'}.\n• **Sponsorship:** High-value asset. A 'Title Sponsor' (e.g. BioSteel) + Associate Partners could generate **$80k - $120k** per weekend event.`
+                            },
+                            {
+                                header: "Gap Analysis",
+                                icon: Icons.Search,
+                                type: "gap",
+                                content: tourneyInputs.sponsorship < 20
+                                    ? "• **Prestige Gap:** Lack of NCAA/USports scouts reduces draw for elite teams.\n• **Vendor Rev:** Missing food/bev revenue share agreements with venue."
+                                    : "• **Media:** Insufficient live streaming capability for outer courts."
+                            },
+                            {
+                                header: "Risk Assessment",
+                                icon: Icons.AlertTriangle,
+                                type: "risk",
+                                content: "• **Scheduling:** Conflict with major OBA/CYBL dates could kill attendance.\n• **Logistics:** High liability risk with hundreds of minors on site; insurance costs must be managed."
+                            },
+                            {
+                                header: "Tactical Recommendations",
+                                icon: Icons.ClipboardList,
+                                type: "rec",
+                                content: "• **Scout Pack:** Invite USports coaches and offer free hospitality to increase event prestige.\n• **All-Star Game:** Host a tournament All-Star game on the main Honey Badgers court."
+                            }
+                        ]
+                    },
+                    trajectory: {
+                        title: att < 1800 ? "Trajectory: Contraction & Risk" : att > 3500 ? "Trajectory: The 'Winnipeg Model'" : "Trajectory: Status Quo Stabilization",
+                        sections: [
+                            { 
+                                header: "Strategic Diagnosis", 
+                                icon: Icons.Activity, 
+                                content: att < 1800 
+                                    ? `CRITICAL ALERT: The simulation detects a **'Ghost Town' feedback loop.** Reduced community visibility (Budget: **${globalInputs.communityBudget}%**) and executive presence creates a vacuum where brand relevance decays faster than cost savings. The 'value engineering' approach is effectively killing the product.`
+                                    : att > 3500 
+                                    ? `This configuration aligns with a high-growth **'Civic Institution'** strategy. With strong Community Budget (**${globalInputs.communityBudget}%**) and Executive Visibility (**${globalInputs.execVisibility}%**), the franchise transcends sports to become a lifestyle brand.`
+                                    : `The current configuration assumes a linear, organic growth model. It relies on standard marketing channels, ignoring the fact that **Brampton and Mississauga were the epicenter of Ontario basketball in the early 1990s**. This approach stabilizes the bleeding but fails to reactivate this historic hoop culture or bridge the gap for new residents who **love the NBA but play cricket**.`
+                            },
+                            { 
+                                header: "Projected Outcome", 
+                                icon: Icons.TrendingUp, 
+                                content: att < 1800
+                                    ? "Financial Cliff: As attendance drops below 1,000, the atmosphere degrades, leading to lower retention. Crucially, **corporate sponsorship value plummets**—sponsors pay for eyeballs, and an empty arena devalues every asset (jersey patches, court decals) by 40-60%."
+                                    : att > 3500
+                                    ? "Expect **40% YoY revenue growth**. The 'Off-Season Verticals' (Esports, Clinics) begin to generate 35% of total revenue, insulating the team from on-court performance volatility. The team becomes a top-3 CEBL revenue generator."
+                                    : "The franchise remains a 'niche' player in the Brampton sports landscape. Attendance plateaus at ~2,000, leaving the CAA Centre 60% empty. Revenue covers operations but leaves little capital for expansion or star player acquisition."
+                            },
+                            { 
+                                header: "Demographic Gap", 
+                                icon: Icons.Users, 
+                                content: `By failing to aggressively target the **52% South Asian**, **13% Black/Caribbean**, and **Filipino** demographics with specific budget allocations (Current: **${globalInputs.communityBudget}%**), the team risks irrelevance. These three pillars define Brampton's identity; ignoring them means the city's culture evolves faster than the franchise's brand.` 
+                            },
+                            { 
+                                header: "Executive Action Required", 
+                                icon: Icons.Zap, 
+                                content: att < 1800
+                                    ? "EMERGENCY PROTOCOL: **Restore Community Budget to >15%.** Sacrifice short-term margins to put bodies in seats (paper the house if necessary) to protect the sponsorship asset value."
+                                    : att > 3500
+                                    ? "The primary risk is operational capacity. This strategy requires a sophisticated front office to execute complex cultural events. Ensure staffing levels match this ambition."
+                                    : "Shift **10% of the existing operations budget** immediately into the 'Heritage Series'. You must prove concept with one sell-out event (e.g., Desi Dunk) to justify future budget increases."
+                            }
+                        ]
+                    }
+                };
+            }, [metrics, globalInputs, heritageInputs, esportsInputs, clinicInputs, tourneyInputs, scenario]);
+
+            // Scenario Presets
+            useEffect(() => {
+                if (scenario === 'baseline') {
+                    setGlobalInputs({ communityBudget: 25, execVisibility: 20, influencerIndex: 20, digitalEfficiency: 30, gameDayInvest: 20 });
+                } else if (scenario === 'worst') {
+                    setGlobalInputs({ communityBudget: 10, execVisibility: 10, influencerIndex: 10, digitalEfficiency: 20, gameDayInvest: 10 });
+                } else if (scenario === 'best') {
+                    setGlobalInputs({ communityBudget: 75, execVisibility: 80, influencerIndex: 70, digitalEfficiency: 80, gameDayInvest: 80 });
+                }
+            }, [scenario]);
+
+            const getScenarioAnalysis = () => {
+                const att = metrics.y1.attendance;
+                const budget = globalInputs.communityBudget;
+                
+                if (att < 1800) {
+                    return {
+                        title: "CRITICAL ALERT: Contraction Risk",
+                        desc: `Current inputs simulate a **'Ghost Town' feedback loop.** Reduced community visibility (Budget: **${budget}%**) creates a vacuum where brand relevance decays faster than cost savings. Sponsorship value will plummet as attendance drops below 1,000.`,
+                        action: "IMMEDIATE ACTION: Restore community budget to >15% to arrest decline."
+                    };
+                } else if (att > 3500) {
+                    return {
+                        title: "OPTIMAL: The 'Winnipeg Model'",
+                        desc: `This configuration aligns with a high-growth **'Civic Institution'** strategy. By treating every game as a cultural festival (e.g., Desi Dunk, Carnival), the franchise transcends sports to become a lifestyle brand. Expect **40% YoY revenue growth.**`,
+                        action: "FOCUS: Execution of 'Tentpole Events' is now the primary risk factor."
+                    };
+                } else {
+                    return {
+                        title: "STABLE: Status Quo Trajectory",
+                        desc: "This model assumes linear growth (3-5% YoY), failing to reignite Peel Region's 1990s legacy as Ontario's basketball heartland. It risks remaining a 'niche' player by not actively converting the city's largest demographic—who **often play cricket but consume basketball**—into game-day attendees.",
+                        action: "OPPORTUNITY: Shift 10% of ops budget to 'Heritage Series' to unlock growth."
+                    };
+                }
+            };
+
+            const analysis = getScenarioAnalysis();
+
+            const openInfo = (key) => {
+                setActiveInsight({ 
+                    title: LEVER_DEFINITIONS[key].title, 
+                    sections: LEVER_DEFINITIONS[key].sections 
+                });
+            };
+
+            const openInsight = (key) => {
+                if (key === 'trajectory') {
+                    setActiveInsight(insights.trajectory);
+                } else if (insights[key]) {
+                    setActiveInsight(insights[key]);
+                }
+            };
+
+            const closeInsight = () => {
+                setActiveInsight(null);
+            };
+
+            return (
+                <div className="min-h-screen bg-black text-white pb-20 font-inter">
+                    {/* Insight Modal */}
+                    <InsightModal isOpen={activeInsight !== null} onClose={closeInsight} data={activeInsight} />
+
+                    {/* Header */}
+                    <header className="sticky top-0 z-40 bg-black/90 backdrop-blur border-b border-gray-800 p-4">
+                        <div className="max-w-6xl mx-auto flex justify-between items-center">
+                            <div>
+                                <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tighter brand-font">THE BRAMPTON HONEY BADGERS <span className="text-yellow-500">GROWTH PLAYBOOK</span></h1>
+                                <p className="text-xs text-gray-400 tracking-widest uppercase hidden md:block">Strategic Wargame & Simulation Dashboard</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="px-2 py-1 bg-gray-800 rounded text-xs text-gray-300 border border-gray-700">CEBL 2026-2030</span>
+                                <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse"></div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="max-w-6xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        {/* LEFT COLUMN: Controls */}
+                        <div className="lg:col-span-4 space-y-6">
+                            
+                            {/* Scenario Selector */}
+                            <div className="bg-gray-900 rounded-lg overflow-hidden flex border border-gray-700">
+                                <ScenarioTab type="baseline" active={scenario === 'baseline'} onClick={() => setScenario('baseline')} />
+                                <ScenarioTab type="worst" active={scenario === 'worst'} onClick={() => setScenario('worst')} />
+                                <ScenarioTab type="best" active={scenario === 'best'} onClick={() => setScenario('best')} />
+                            </div>
+
+                            {/* Global Sliders */}
+                            <div className="glass-panel p-5 rounded-xl">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-yellow-500 text-sm font-bold uppercase flex items-center gap-2">
+                                        <Icons.Target /> Global Strategy Controls
+                                    </h2>
+                                    <button 
+                                        onClick={handleReset}
+                                        className="group flex items-center gap-1 text-xs text-gray-400 hover:text-white transition-all bg-white/5 hover:bg-white/10 px-2 py-1 rounded border border-transparent hover:border-gray-600"
+                                        title="Reset all sliders to Baseline defaults"
+                                    >
+                                        <span className="group-hover:rotate-180 transition-transform duration-500">
+                                            <Icons.RotateCcw />
+                                        </span>
+                                        <span>Reset to Baseline</span>
+                                    </button>
+                                </div>
+                                
+                                <Slider label="Community Budget Allocation" value={globalInputs.communityBudget} onChange={(v) => setGlobalInputs({...globalInputs, communityBudget: v})} infoKey="communityBudget" onOpenInfo={openInfo} />
+                                <Slider label="Executive Visibility" value={globalInputs.execVisibility} onChange={(v) => setGlobalInputs({...globalInputs, execVisibility: v})} infoKey="execVisibility" onOpenInfo={openInfo} />
+                                <Slider label="Influencer Engagement" value={globalInputs.influencerIndex} onChange={(v) => setGlobalInputs({...globalInputs, influencerIndex: v})} infoKey="influencerIndex" onOpenInfo={openInfo} />
+                                <Slider label="Digital Outreach" value={globalInputs.digitalEfficiency} onChange={(v) => setGlobalInputs({...globalInputs, digitalEfficiency: v})} infoKey="digitalEfficiency" onOpenInfo={openInfo} />
+                                <Slider label="Game-Day Experience" value={globalInputs.gameDayInvest} onChange={(v) => setGlobalInputs({...globalInputs, gameDayInvest: v})} infoKey="gameDayInvest" onOpenInfo={openInfo} />
+                            </div>
+
+                            {/* Strategic Trajectory Analysis (Enhanced) */}
+                            <div className="p-5 bg-gradient-to-br from-gray-900 to-gray-800 border border-yellow-500/30 rounded-xl relative overflow-hidden transition-all duration-500 group">
+                                <div className="absolute top-0 right-0 p-3 opacity-10">
+                                    <Icons.Activity size={48} />
+                                </div>
+                                <h3 className="text-xs font-bold text-yellow-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                    <Icons.BarChart className="w-4 h-4" /> Strategic Trajectory Analysis
+                                </h3>
+                                <div className="mb-2">
+                                    <span className={`text-lg font-bold uppercase tracking-tight ${metrics.y1.attendance > 3500 ? 'text-green-400' : metrics.y1.attendance < 1800 ? 'text-red-400' : 'text-blue-400'}`}>
+                                        {analysis.title}
+                                    </span>
+                                </div>
+                                <p className="text-sm text-gray-300 leading-relaxed mb-4">
+                                    {parseMarkdown(analysis.desc)}
+                                </p>
+                                <div className="text-xs font-semibold text-yellow-600/90 bg-yellow-500/10 px-3 py-2 rounded border border-yellow-500/20 flex items-start gap-2">
+                                    <Icons.Zap className="w-4 h-4 shrink-0 mt-0.5" />
+                                    <span>{parseMarkdown(analysis.action)}</span>
+                                </div>
+                                
+                                <button 
+                                    onClick={() => openInsight('trajectory')}
+                                    className="w-full mt-4 bg-gray-800 hover:bg-gray-700 border border-gray-600 hover:border-yellow-500 text-xs font-bold uppercase py-2 rounded transition-all flex items-center justify-center gap-2 text-gray-300 hover:text-white"
+                                >
+                                    <Icons.Info className="w-3 h-3" /> View Strategic Deep Dive
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* RIGHT COLUMN: Visualization & Modules */}
+                        <div className="lg:col-span-8 space-y-6">
+                            
+                            {/* Top Level KPIs */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <KPICard 
+                                    title="Projected Avg Attendance (Y1)" 
+                                    value={metrics.y1.attendance.toLocaleString()} 
+                                    unit="/ 5000" 
+                                    color={metrics.y1.attendance > 3500 ? "text-green-400" : metrics.y1.attendance < 1500 ? "text-red-400" : "text-white"}
+                                    insightKey="attendance"
+                                    onOpenInsight={openInsight}
+                                />
+                                <KPICard 
+                                    title="Proj. Revenue (Y3)" 
+                                    value={formatCurrency(metrics.y3.revenue)} 
+                                    unit="CAD" 
+                                    color="text-yellow-400"
+                                    insightKey="revenue"
+                                    onOpenInsight={openInsight}
+                                />
+                                <KPICard 
+                                    title="Proj. Revenue (Y5)" 
+                                    value={formatCurrency(metrics.y5.revenue)} 
+                                    unit="CAD" 
+                                    color="text-yellow-400"
+                                    insightKey="revenueY5"
+                                    onOpenInsight={openInsight}
+                                />
+                                <KPICard 
+                                    title="Brand Penetration" 
+                                    value={metrics.y1.penetration} 
+                                    unit="/ 100" 
+                                    color="text-blue-400"
+                                    insightKey="demographics"
+                                    onOpenInsight={openInsight}
+                                />
+                            </div>
+
+                            {/* Horizon Graph */}
+                            <div className="glass-panel p-6 rounded-xl relative overflow-hidden">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="text-sm font-bold text-gray-200 uppercase flex items-center gap-2">
+                                        <Icons.TrendingUp className="text-yellow-500 w-4 h-4" />
+                                        5-Year Attendance Growth Trajectory
+                                    </h3>
+                                    <div className="text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded border border-gray-700">
+                                        Capacity Goal: 5,000
+                                    </div>
+                                </div>
+                                
+                                <div className="h-48 relative px-4 pt-8 pb-0">
+                                    {/* Capacity Line */}
+                                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+                                        <div className="absolute top-[5%] left-0 w-full border-t border-dashed border-gray-500/50 flex items-center">
+                                            <span className="text-[10px] text-gray-500 bg-gray-900 px-1 absolute right-0 -top-2">CAPACITY (5k)</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Chart Area */}
+                                    <div className="h-full flex items-end justify-between gap-6 relative z-10">
+                                        {[metrics.y1, metrics.y3, metrics.y5].map((data, i) => {
+                                            const maxCapacity = 5500; // slightly over 5000 for headroom
+                                            const height = Math.min(100, (data.attendance / maxCapacity) * 100);
+                                            const year = 2026 + (i * 2);
+                                            
+                                            return (
+                                                <div key={i} className="flex-1 flex flex-col justify-end items-center group relative h-full">
+                                                    {/* Data Label */}
+                                                    <div className="mb-2 text-xs font-bold text-white bg-black/60 px-2 py-1 rounded border border-yellow-500/30">
+                                                        {data.attendance.toLocaleString()}
+                                                    </div>
+                                                    
+                                                    {/* Bar */}
+                                                    <div 
+                                                        className="w-full max-w-[60px] bg-gradient-to-t from-yellow-600 to-yellow-400 rounded-t-sm relative shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all duration-500"
+                                                        style={{ height: `${height}%` }}
+                                                    >
+                                                        <div className="absolute top-0 left-0 w-full h-[2px] bg-white/50"></div>
+                                                    </div>
+                                                    
+                                                    {/* X-Axis Label */}
+                                                    <div className="mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider">
+                                                        Year {i === 0 ? 1 : i === 1 ? 3 : 5}
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                        
+                                        {/* Trend Line (Simplified Visual Overlay) */}
+                                        <svg className="absolute top-0 left-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+                                            <path
+                                                d={`M 
+                                                    ${16}% ${100 - ((metrics.y1.attendance / 5500) * 100)} 
+                                                    L ${50}% ${100 - ((metrics.y3.attendance / 5500) * 100)} 
+                                                    L ${84}% ${100 - ((metrics.y5.attendance / 5500) * 100)}
+                                                `}
+                                                fill="none"
+                                                stroke="rgba(255, 215, 0, 0.5)"
+                                                strokeWidth="2"
+                                                strokeDasharray="4 4"
+                                            />
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Strategy Modules */}
+                            <div className="space-y-1">
+                                <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-3 ml-1">Tactical Operations</h3>
+                                
+                                {/* Module 1: Heritage */}
+                                <ModulePanel 
+                                    title="Heritage Events Series" 
+                                    icon={Icons.Users}
+                                    isActive={activeModule === 'heritage'}
+                                    toggle={() => setActiveModule(activeModule === 'heritage' ? null : 'heritage')}
+                                    inputs={heritageInputs}
+                                    setInputs={setHeritageInputs}
+                                    outputs={{ insight: getTacticalOutput('heritage', heritageInputs) }}
+                                    insightKey="heritage"
+                                    onOpenInsight={openInsight}
+                                    kpiData={[
+                                        { label: "Attendance Lift", value: `+${Math.min(45, Math.round(((heritageInputs.marketing / 4) + (heritageInputs.culturalDepth / 5)) * (scenario === 'best' ? 1.35 : scenario === 'worst' ? 0.6 : 1.0)))}%`, sub: "South Asian / Filipino / African & Caribbean" },
+                                        { label: "Merch Rev. Lift", value: `+${Math.min(50, Math.round(((heritageInputs.culturalDepth * 0.4 + heritageInputs.marketing * 0.1)) * (scenario === 'best' ? 1.4 : scenario === 'worst' ? 0.4 : 1.0)))}%`, sub: "Jerseys & Apparel" }
+                                    ]}
+                                >
+                                    <Slider label="Marketing Intensity" value={heritageInputs.marketing} onChange={(v) => setHeritageInputs({...heritageInputs, marketing: v})} infoKey="marketing" onOpenInfo={openInfo} />
+                                    <Slider label="Festival Alignment" value={heritageInputs.culturalDepth} onChange={(v) => setHeritageInputs({...heritageInputs, culturalDepth: v})} infoKey="culturalDepth" onOpenInfo={openInfo} />
+                                    <div className="flex gap-2 mt-2 flex-wrap">
+                                        <span className="text-xs bg-gray-800 px-2 py-1 rounded border border-gray-600">Desi Dunk</span>
+                                        <span className="text-xs bg-gray-800 px-2 py-1 rounded border border-gray-600">Puso Night</span>
+                                        <span className="text-xs bg-gray-800 px-2 py-1 rounded border border-gray-600">Caribbean Carnival</span>
+                                        <span className="text-xs bg-gray-800 px-2 py-1 rounded border border-gray-600">Afro-Hoops</span>
+                                    </div>
+                                </ModulePanel>
+
+                                {/* Module 2: Esports */}
+                                <ModulePanel 
+                                    title="Esports & Gaming" 
+                                    icon={Icons.Gamepad}
+                                    isActive={activeModule === 'esports'}
+                                    toggle={() => setActiveModule(activeModule === 'esports' ? null : 'esports')}
+                                    inputs={esportsInputs}
+                                    setInputs={setEsportsInputs}
+                                    outputs={{ insight: getTacticalOutput('esports', esportsInputs) }}
+                                    insightKey="esports"
+                                    onOpenInsight={openInsight}
+                                    kpiData={[
+                                        { label: "Year 1 Revenue", value: formatCurrency((esportsInputs.utilization * 2000 + esportsInputs.streaming * 100) * 0.4 * (scenario === 'worst' ? 0.5 : scenario === 'best' ? 1.5 : 1.0)), sub: "Startup Phase (Rentals)" },
+                                        { label: "Youth Reach", value: `${Math.round(esportsInputs.streaming * 50 * (scenario === 'best' ? 1.5 : 1.0))}`, sub: "Stream Viewers" }
+                                    ]}
+                                >
+                                    <Slider label="Venue Utilization %" value={esportsInputs.utilization} onChange={(v) => setEsportsInputs({...esportsInputs, utilization: v})} infoKey="utilization" onOpenInfo={openInfo} />
+                                    <Slider label="Streaming Budget" value={esportsInputs.streaming} onChange={(v) => setEsportsInputs({...esportsInputs, streaming: v})} infoKey="streaming" onOpenInfo={openInfo} />
+                                </ModulePanel>
+
+                                {/* Module 3: Clinics */}
+                                <ModulePanel 
+                                    title="Grassroots Clinics" 
+                                    icon={Icons.Award}
+                                    isActive={activeModule === 'clinics'}
+                                    toggle={() => setActiveModule(activeModule === 'clinics' ? null : 'clinics')}
+                                    inputs={clinicInputs}
+                                    setInputs={setClinicInputs}
+                                    outputs={{ insight: getTacticalOutput('clinics', clinicInputs) }}
+                                    insightKey="clinics"
+                                    onOpenInsight={openInsight}
+                                    kpiData={[
+                                        { label: "Youth Participants", value: `${Math.round(((clinicInputs.volume * 50) * (1 + (clinicInputs.partnerships / 100)) + 1200) * (scenario === 'best' ? 1.2 : 0.8))}`, sub: "Annual pipeline" },
+                                        { label: "Ticket Conversion", value: `${Math.min(100, Math.round((5 + (clinicInputs.partnerships / 5) + (clinicInputs.volume / 10)) * (scenario === 'best' ? 1.3 : 0.7)))}%`, sub: "Family Bundles" }
+                                    ]}
+                                >
+                                    <Slider label="Clinic Volume" value={clinicInputs.volume} onChange={(v) => setClinicInputs({...clinicInputs, volume: v})} infoKey="volume" onOpenInfo={openInfo} />
+                                    <Slider label="School Partnerships" value={clinicInputs.partnerships} onChange={(v) => setClinicInputs({...clinicInputs, partnerships: v})} infoKey="partnerships" onOpenInfo={openInfo} />
+                                </ModulePanel>
+
+                                {/* Module 4: Tournaments */}
+                                <ModulePanel 
+                                    title="Basketball Tournament: The Badger Cup" 
+                                    icon={Icons.Map}
+                                    isActive={activeModule === 'tourney'}
+                                    toggle={() => setActiveModule(activeModule === 'tourney' ? null : 'tourney')}
+                                    inputs={tourneyInputs}
+                                    setInputs={setTourneyInputs}
+                                    outputs={{ insight: getTacticalOutput('tourney', tourneyInputs) }}
+                                    insightKey="tournaments"
+                                    onOpenInsight={openInsight}
+                                    // REVISED KPI DATA LOGIC FOR TOURNAMENTS
+                                    kpiData={[
+                                        { 
+                                            label: "Est. Gross Revenue", 
+                                            value: formatCurrency(tourneyGross), // Use the new function we made
+                                            sub: `${teamsCount} Teams @ ${formatCurrency(entryFee)} + Sponsorship` // More accurate sub-label
+                                        },
+                                        { 
+                                            label: "Regional Footprint", 
+                                            value: `${Math.min(99, Math.round(((tourneyInputs.sponsorship * 0.6 + tourneyInputs.scale * 0.4) * (scenario === 'best' ? 1.2 : scenario === 'worst' ? 0.6 : 1.0))))}`, 
+                                            sub: "Regional Dominance" 
+                                        }
+                                    ]}
+                                >
+                                    <Slider label="Tournament Scale" value={tourneyInputs.scale} onChange={(v) => setTourneyInputs({...tourneyInputs, scale: v})} infoKey="scale" onOpenInfo={openInfo} />
+                                    <Slider label="Sponsorship Integ." value={tourneyInputs.sponsorship} onChange={(v) => setTourneyInputs({...tourneyInputs, sponsorship: v})} infoKey="sponsorship" onOpenInfo={openInfo} />
+                                </ModulePanel>
+                            </div>
+
+                        </div>
+                    </div>
+                    {/* Footer */}
+                    <footer className="mt-12 border-t border-gray-800 bg-gray-900/50 py-8 backdrop-blur-sm">
+                        <div className="max-w-6xl mx-auto px-4 flex flex-col items-center gap-2">
+                            <div className="flex items-center gap-2 text-yellow-500/40 mb-2">
+                                <Icons.Shield className="w-5 h-5" />
+                            </div>
+                            <p className="text-gray-400 text-sm font-medium">
+                                &copy; {new Date().getFullYear()} Ryan Elcock. All Rights Reserved.
+                            </p>
+                            <p className="text-gray-600 text-xs uppercase tracking-wider max-w-md text-center">
+                                Disclaimer: This dashboard simulation is for educational purposes only. Strategies modeled herein are theoretical.
+                            </p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
